@@ -11,6 +11,7 @@ import {
   type AtIdentifierString,
   type DidString,
   type HandleString,
+  type SpaceRefString,
   isAtIdentifierString,
 } from '@atproto/lex-schema'
 import {
@@ -36,6 +37,10 @@ import { httpLogger } from '../logger.js'
 import type { ServerMailer } from '../mailer/index.js'
 import type { Sequencer } from '../sequencer/index.js'
 import {
+  registerSpacesMigration,
+  unparkSpacesMigration,
+} from '../spaces-migration/progress.js'
+import {
   type AccountDb,
   type EmailTokenPurpose,
   getDb,
@@ -50,6 +55,7 @@ import * as emailToken from './helpers/email-token.js'
 import * as invite from './helpers/invite.js'
 import * as password from './helpers/password.js'
 import * as repo from './helpers/repo.js'
+import * as revokedSpaceCredential from './helpers/revoked-space-credential.js'
 import * as scrypt from './helpers/scrypt.js'
 import * as token from './helpers/token.js'
 
@@ -277,6 +283,7 @@ export class AccountManager {
     inviteCode,
     deactivated,
     refreshJwt,
+    kemPublished,
   }: {
     did: DidString
     handle: HandleString
@@ -287,6 +294,11 @@ export class AccountManager {
     inviteCode?: string
     deactivated?: boolean
     refreshJwt?: string
+    /**
+     * The account's genesis op published its KEM key, so the spaces migration
+     * has nothing left to do for it.
+     */
+    kemPublished?: boolean
   }) {
     if (password && password.length > scrypt.NEW_PASSWORD_MAX_LENGTH) {
       throw new InvalidRequestError('Password too long')
@@ -326,6 +338,8 @@ export class AccountManager {
       }
 
       await repo.updateRoot(dbTxn, did, repoCid, repoRev)
+
+      await registerSpacesMigration(dbTxn, did, { kemPublished })
     })
   }
 
@@ -338,6 +352,7 @@ export class AccountManager {
     repoRev: string
     inviteCode?: string
     deactivated?: boolean
+    kemPublished?: boolean
   }) {
     const { accessJwt, refreshJwt } = await auth.createTokens({
       did: opts.did,
@@ -508,10 +523,15 @@ export class AccountManager {
   async activateAccount(did: DidString) {
     await assertValidDidDocumentForService(this, did)
 
-    const found = await accountHelpers.activateAccount(this.db, did, {
-      // We cannot activate a takendown account
-      includeTakenDown: false,
-      includeDeactivated: true,
+    const found = await this.db.transaction(async (dbTxn) => {
+      const activated = await accountHelpers.activateAccount(dbTxn, did, {
+        // We cannot activate a takendown account
+        includeTakenDown: false,
+        includeDeactivated: true,
+      })
+      // Its KEM key waited for activation, see SpacesMigrationPublisher
+      if (activated) await unparkSpacesMigration(dbTxn, did)
+      return activated
     })
     if (!found) {
       throw new InvalidRequestError('user not found', 'AccountNotFound')
@@ -625,6 +645,28 @@ export class AccountManager {
 
   async revokeRefreshToken(id: string) {
     return auth.revokeRefreshToken(this.db, id)
+  }
+
+  async addRevokedSpaceCredentials(
+    space: SpaceRefString,
+    jtis: string[],
+  ): Promise<void> {
+    await revokedSpaceCredential.addRevokedSpaceCredentials(
+      this.db,
+      space,
+      jtis,
+    )
+  }
+
+  async deleteExpiredRevokedSpaceCredentials(): Promise<void> {
+    await revokedSpaceCredential.deleteExpiredRevokedSpaceCredentials(this.db)
+  }
+
+  async isSpaceCredentialRevoked(
+    space: SpaceRefString,
+    jti: string,
+  ): Promise<boolean> {
+    return revokedSpaceCredential.isSpaceCredentialRevoked(this.db, space, jti)
   }
 
   // Login

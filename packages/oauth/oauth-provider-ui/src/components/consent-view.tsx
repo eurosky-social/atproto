@@ -9,7 +9,11 @@ import {
   useLangText,
 } from '#/components/utils/rich-lang-string.tsx'
 import { useCustomizationData } from '#/contexts/customization.tsx'
-import type { PermissionSets } from '#/hydration-data.d.ts'
+import type {
+  PermissionSets,
+  SpaceHandles,
+  Spaces,
+} from '#/hydration-data.d.ts'
 import { ConsentForm } from './consent-form.tsx'
 
 export type ConsentViewProps = {
@@ -18,6 +22,8 @@ export type ConsentViewProps = {
   clientTrusted: boolean
   clientFirstParty: boolean
   permissionSets: PermissionSets
+  spaces: Spaces
+  spaceHandles: SpaceHandles
 
   account: Account
   scope?: string
@@ -33,6 +39,8 @@ export function ConsentView({
   clientTrusted,
   clientFirstParty,
   permissionSets,
+  spaces,
+  spaceHandles,
   account,
   scope,
   onConsent,
@@ -69,6 +77,9 @@ export function ConsentView({
         clientTrusted={clientTrusted}
         clientFirstParty={clientFirstParty}
         permissionSets={permissionSets}
+        spaces={spaces}
+        spaceHandles={spaceHandles}
+        userDid={account.did}
         scope={scope}
         onBack={onBack}
         onConsent={onConsent}
