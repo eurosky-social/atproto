@@ -1,8 +1,17 @@
 import { once } from 'node:events'
+import {
+  type IncomingMessage,
+  type ServerResponse,
+  request as httpRequest,
+} from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { scheduler } from 'node:timers/promises'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { type Server, serve } from './nodejs.js'
+import { WebSocket } from 'ws'
+import { type Server, serve, upgradeWebSocket } from './nodejs.js'
+
+const urlOf = (server: Server) =>
+  `http://localhost:${(server.address() as AddressInfo).port}`
 
 describe('Node.js RequestListener', () => {
   let server: Server
@@ -107,9 +116,6 @@ describe('Node.js RequestListener', () => {
 })
 
 describe('request.signal', () => {
-  const urlOf = (server: Server) =>
-    `http://localhost:${(server.address() as AddressInfo).port}`
-
   it('is not aborted once the request body has been read', async () => {
     await using server = await serve(async (request) => {
       const before = request.signal.aborted
@@ -221,5 +227,109 @@ describe('request.signal', () => {
     await expect(res).rejects.toThrow()
 
     expect(await result).toEqual({ aborted: true, isReason: true })
+  })
+})
+
+describe('terminate()', () => {
+  it('lets in-flight requests complete by default', async () => {
+    let resolveStarted!: () => void
+    const started = new Promise<void>((resolve) => {
+      resolveStarted = resolve
+    })
+
+    const server = await serve(async () => {
+      resolveStarted()
+      await scheduler.wait(100)
+      return new Response('ok')
+    })
+
+    const res = fetch(urlOf(server))
+    await started
+
+    const [text] = await Promise.all([
+      res.then((r) => r.text()),
+      server.terminate(),
+    ])
+    expect(text).toBe('ok')
+  })
+
+  it('closes WebSockets upgraded while terminating', async () => {
+    let resolveStarted!: () => void
+    const started = new Promise<void>((resolve) => {
+      resolveStarted = resolve
+    })
+    let resolveTerminating!: () => void
+    const terminating = new Promise<void>((resolve) => {
+      resolveTerminating = resolve
+    })
+
+    const server = await serve(async (request) => {
+      resolveStarted()
+      await terminating
+      return upgradeWebSocket(request).response
+    })
+
+    const ws = new WebSocket(urlOf(server).replace(/^http/, 'ws'))
+    const close = once(ws, 'close')
+    await started
+
+    const terminated = server.terminate()
+    resolveTerminating()
+    await terminated
+
+    expect((await close)[0]).toBe(1001)
+  })
+})
+
+describe('res.statusCode', () => {
+  // @NOTE HTTP server metrics read the status once the response closes
+  function statusOnClose(server: Server): Promise<number> {
+    return new Promise((resolve) => {
+      server.once('request', (_req: IncomingMessage, res: ServerResponse) => {
+        res.once('close', () => resolve(res.statusCode))
+      })
+    })
+  }
+
+  it('is 101 for an upgraded WebSocket', async () => {
+    await using server = await serve(
+      async (request) => upgradeWebSocket(request).response,
+    )
+    const status = statusOnClose(server)
+
+    const ws = new WebSocket(urlOf(server).replace(/^http/, 'ws'))
+    await once(ws, 'open')
+    ws.close()
+
+    expect(await status).toBe(101)
+  })
+
+  it('is not 101 when the WebSocket handshake is rejected', async () => {
+    await using server = await serve(
+      async (request) => upgradeWebSocket(request).response,
+    )
+    const status = statusOnClose(server)
+
+    // @NOTE Without a Sec-WebSocket-Key, ws answers 400 on the socket itself
+    const req = httpRequest(urlOf(server), {
+      headers: { Connection: 'Upgrade', Upgrade: 'websocket' },
+    }).end()
+    const [res] = (await once(req, 'response')) as [IncomingMessage]
+    res.resume()
+
+    expect(res.statusCode).toBe(400)
+    expect(await status).not.toBe(101)
+  })
+
+  it('is the response status for a regular request', async () => {
+    await using server = await serve(
+      async () => new Response('Not Found', { status: 404 }),
+    )
+    const status = statusOnClose(server)
+
+    const res = await fetch(urlOf(server))
+    await res.text()
+
+    expect(await status).toBe(404)
   })
 })

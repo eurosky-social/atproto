@@ -1,5 +1,95 @@
 # @atproto/dev-env
 
+## 0.7.25
+
+### Patch Changes
+
+- Updated dependencies [[`32e537e`](https://github.com/bluesky-social/atproto/commit/32e537ed8d6d1b1392c69638affc892209b9d492), [`32e537e`](https://github.com/bluesky-social/atproto/commit/32e537ed8d6d1b1392c69638affc892209b9d492)]:
+  - @atproto/pds@0.5.69
+  - @atproto/api@0.32.9
+  - @atproto/bsky@0.5.24
+
+## 0.7.24
+
+### Patch Changes
+
+- Updated dependencies [[`d7799ea`](https://github.com/bluesky-social/atproto/commit/d7799ead850aeed35aa38874854d086efdcb2695), [`6d6ec75`](https://github.com/bluesky-social/atproto/commit/6d6ec75578ec1512ca677e63c76db4fe753ec1e7), [`f6d3902`](https://github.com/bluesky-social/atproto/commit/f6d3902d523f2e35a8b47a57a055936b946ce8e9), [`32e4abf`](https://github.com/bluesky-social/atproto/commit/32e4abfe030783b1289a1e9d628d163b826418b2)]:
+  - @atproto/bsky@0.5.23
+  - @atproto/ozone@0.16.8
+  - @atproto/api@0.32.8
+  - @atproto/pds@0.5.68
+  - @atproto/bsync@0.1.14
+
+## 0.7.23
+
+### Patch Changes
+
+- Updated dependencies [[`62410de`](https://github.com/bluesky-social/atproto/commit/62410de90098039dbf71ef544b2bc5194f11e84a), [`6a61eaf`](https://github.com/bluesky-social/atproto/commit/6a61eafd85b32fcefa37f327b2a51b7f923692ac)]:
+  - @atproto/pds@0.5.67
+  - @atproto/sync@0.4.32
+  - @atproto/lex-client@0.7.1
+  - @atproto/bsky@0.5.22
+  - @atproto/ozone@0.16.7
+  - @atproto/xrpc-server@0.13.18
+
+## 0.7.22
+
+### Patch Changes
+
+- Updated dependencies [[`58ca16d`](https://github.com/bluesky-social/atproto/commit/58ca16d32ccb50b30e1d4c800c6263af7511a4ff), [`315aba7`](https://github.com/bluesky-social/atproto/commit/315aba7d157f2e7376b56e927e9bc088a3a622c1), [`2ed73cc`](https://github.com/bluesky-social/atproto/commit/2ed73cc657769447d2617f1c3642b06f69b69dc5)]:
+  - @atproto/lex-client@0.7.0
+  - @atproto/lex-schema@0.3.2
+  - @atproto/bsky@0.5.21
+  - @atproto/identity@0.5.27
+  - @atproto/ozone@0.16.6
+  - @atproto/pds@0.5.66
+  - @atproto/xrpc-server@0.13.17
+  - @atproto/sync@0.4.31
+
+## 0.7.21
+
+### Patch Changes
+
+- Updated dependencies [[`ea36fae`](https://github.com/bluesky-social/atproto/commit/ea36fae222c5352629cd0b73808825550623668b), [`ea36fae`](https://github.com/bluesky-social/atproto/commit/ea36fae222c5352629cd0b73808825550623668b)]:
+  - @atproto/bsky@0.5.20
+  - @atproto/api@0.32.7
+  - @atproto/ozone@0.16.5
+
+## 0.7.20
+
+### Patch Changes
+
+- Updated dependencies [[`1ec588b`](https://github.com/bluesky-social/atproto/commit/1ec588b282a9a04454994ecfac53d66495c13960), [`4bcb150`](https://github.com/bluesky-social/atproto/commit/4bcb1507a9b399ac843c11a4c72bf4a3c41e899c), [`5b61edd`](https://github.com/bluesky-social/atproto/commit/5b61edd5a4611fc5669569a492bf69208f70d686), [`67fc7db`](https://github.com/bluesky-social/atproto/commit/67fc7db6e644fe32880335c404195b31d3840acf), [`906202d`](https://github.com/bluesky-social/atproto/commit/906202dc65cb9c0ea9a1f46558e98026a058e6a1), [`5b61edd`](https://github.com/bluesky-social/atproto/commit/5b61edd5a4611fc5669569a492bf69208f70d686)]:
+  - @atproto/pds@0.5.65
+  - @atproto/bsky@0.5.19
+  - @atproto/bsync@0.1.13
+  - @atproto/ozone@0.16.4
+  - @atproto/common-web@0.5.20
+  - @atproto/lex-client@0.6.2
+  - @atproto/xrpc-server@0.13.16
+  - @atproto/api@0.32.6
+  - @atproto/identity@0.5.26
+  - @atproto/lexicon@0.7.22
+  - @atproto/sync@0.4.30
+
+## 0.7.19
+
+### Patch Changes
+
+- Updated dependencies [[`58e882b`](https://github.com/bluesky-social/atproto/commit/58e882b7b0bbe6bb186fd0652be87dd88ba1e935), [`38aa4f4`](https://github.com/bluesky-social/atproto/commit/38aa4f4ddb7e3e2e726e152c66569d90c4e74304)]:
+  - @atproto/ozone@0.16.3
+  - @atproto/bsky@0.5.18
+
+## 0.7.18
+
+### Patch Changes
+
+- Updated dependencies [[`1079900`](https://github.com/bluesky-social/atproto/commit/1079900b5ba5e8b31ef01d3efcd22a556a611a8a), [`1079900`](https://github.com/bluesky-social/atproto/commit/1079900b5ba5e8b31ef01d3efcd22a556a611a8a), [`2c3b0a2`](https://github.com/bluesky-social/atproto/commit/2c3b0a20905a8269437ba8f7ba48e15c1ba9527e), [`b6408e5`](https://github.com/bluesky-social/atproto/commit/b6408e54bc62eb7d5d32c4d401865af6aec0085c)]:
+  - @atproto/api@0.32.5
+  - @atproto/bsky@0.5.17
+  - @atproto/ozone@0.16.2
+  - @atproto/pds@0.5.64
+
 ## 0.7.17
 
 ### Patch Changes

@@ -8,6 +8,7 @@ import {
   PipethroughUpstreamError,
   computeProxyTo,
   proxyTarget,
+  throwIfLimitExceeded,
 } from '../../../../pipethrough.js'
 import {
   type LocalViewer,
@@ -70,16 +71,23 @@ export default function (server: Server, ctx: AppContext) {
             req,
             app.bsky.feed.getPostThread.$lxm,
           )
-          const local = await ctx.actorStore.read(requester, (store) => {
-            const localViewer = ctx.localViewer(store, appView)
-            return readAfterWriteNotFound(
-              localViewer,
-              params,
-              requester,
-              rev,
-              uri,
-            )
-          })
+          const local = await ctx.actorStore
+            .read(requester, (store) => {
+              const localViewer = ctx.localViewer(store, appView)
+              return readAfterWriteNotFound(
+                localViewer,
+                params,
+                requester,
+                rev,
+                uri,
+              )
+            })
+            .catch((localErr: unknown) => {
+              // Building the local view can call the AppView, for the post a
+              // quote post quotes.
+              throwIfLimitExceeded(reqCtx.res, localErr)
+              throw localErr
+            })
           if (local === null) {
             throw err
           } else {

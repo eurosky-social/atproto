@@ -1,5 +1,87 @@
 # @atproto/pds
 
+## 0.5.69
+
+### Patch Changes
+
+- [#5981](https://github.com/bluesky-social/atproto/pull/5981) [`32e537e`](https://github.com/bluesky-social/atproto/commit/32e537ed8d6d1b1392c69638affc892209b9d492) Thanks [@devinivy](https://github.com/devinivy)! - Prepare existing accounts for spaces in the background by updating their local storage, creating encryption (KEM) keys, and publishing those keys to their DID documents. Local preparation includes deactivated accounts; publishing waits until an account is active. New accounts created directly on the PDS publish their KEM key when they are created.
+  
+  The migration is enabled by default. Operators can configure it with:
+  
+  - `PDS_SPACES_MIGRATION`: `enabled` runs the background migration, `disabled` pauses it, and `complete` stops it once migration is finished. Set `complete` only after all accounts have been migrated.
+  - `PDS_SPACES_MIGRATION_SWEEP_INTERVAL_MS`: the delay between local account preparations, defaulting to 25 ms.
+  - `PDS_SPACES_MIGRATION_PUBLISH_INTERVAL_MS`: the delay between background key publications, defaulting to 4,500 ms. Publishing slows down when PLC is overloaded or rate limits requests.
+  - `PDS_SPACES_MIGRATION_JITTER_WINDOW_MS`: the window for a random initial publishing delay, defaulting to 24 hours. The selected start time is saved across restarts.
+  
+  Report migration progress and publisher status through `/xrpc/_health`. Add authenticated operator endpoints to prepare accounts, confirm key publication, check migration status, and recount progress. When running behind an entryway, the PDS prepares accounts locally and the entryway handles publication. Entryways can use `com.atproto.server.reserveKemKey` to reserve a key for a new account.
+  
+  Include the KEM key in recommended DID credentials and reject PLC updates that remove a published local KEM key or name a key the PDS does not hold. Once `PDS_SPACES_MIGRATION` is `complete`, activating an account on a PDS without an entryway requires its DID document to match the local KEM key, if one exists. Accounts using `did:web` may omit the key from their DID document.
+- Updated dependencies [[`32e537e`](https://github.com/bluesky-social/atproto/commit/32e537ed8d6d1b1392c69638affc892209b9d492)]:
+  - @atproto/oauth-provider@0.27.5
+
+## 0.5.68
+
+### Patch Changes
+
+- Updated dependencies [[`88bf64a`](https://github.com/bluesky-social/atproto/commit/88bf64a4372741a93f894afd06915eb504e6931e)]:
+  - @atproto-labs/opentelemetry-node@0.7.0
+
+## 0.5.67
+
+### Patch Changes
+
+- [#6042](https://github.com/bluesky-social/atproto/pull/6042) [`62410de`](https://github.com/bluesky-social/atproto/commit/62410de90098039dbf71ef544b2bc5194f11e84a) Thanks [@ofri-peretz](https://github.com/ofri-peretz)! - Compare the admin Basic-auth password in constant time.
+- Updated dependencies []:
+  - @atproto/lex-client@0.7.1
+  - @atproto/xrpc-server@0.13.18
+  - @atproto/oauth-provider@0.27.4
+  - @atproto-labs/xrpc-utils@0.1.39
+
+## 0.5.66
+
+### Patch Changes
+
+- Updated dependencies [[`50ffa3a`](https://github.com/bluesky-social/atproto/commit/50ffa3a18cdae58b7dedf777aafc0bc0eb471c41), [`50ffa3a`](https://github.com/bluesky-social/atproto/commit/50ffa3a18cdae58b7dedf777aafc0bc0eb471c41), [`50ffa3a`](https://github.com/bluesky-social/atproto/commit/50ffa3a18cdae58b7dedf777aafc0bc0eb471c41), [`58ca16d`](https://github.com/bluesky-social/atproto/commit/58ca16d32ccb50b30e1d4c800c6263af7511a4ff), [`315aba7`](https://github.com/bluesky-social/atproto/commit/315aba7d157f2e7376b56e927e9bc088a3a622c1), [`2ed73cc`](https://github.com/bluesky-social/atproto/commit/2ed73cc657769447d2617f1c3642b06f69b69dc5)]:
+  - @atproto-labs/fetch-node@0.5.0
+  - @atproto/lex-client@0.7.0
+  - @atproto/lex-schema@0.3.2
+  - @atproto/identity@0.5.27
+  - @atproto/oauth-provider@0.27.3
+  - @atproto/xrpc-server@0.13.17
+  - @atproto/lex-document@0.1.19
+  - @atproto-labs/xrpc-utils@0.1.38
+
+## 0.5.65
+
+### Patch Changes
+
+- [#5995](https://github.com/bluesky-social/atproto/pull/5995) [`1ec588b`](https://github.com/bluesky-social/atproto/commit/1ec588b282a9a04454994ecfac53d66495c13960) Thanks [@haileyok](https://github.com/haileyok)! - `com.atproto.server.createSession` now passes only its declared inputs to `AccountManager.login()`, rather than forwarding undeclared properties from the request body as login options.
+
+- [#5952](https://github.com/bluesky-social/atproto/pull/5952) [`67fc7db`](https://github.com/bluesky-social/atproto/commit/67fc7db6e644fe32880335c404195b31d3840acf) Thanks [@matthieusieben](https://github.com/matthieusieben)! - Register the import-in-the-middle ESM loader hook in-thread with `module.registerHooks()` instead of the deprecated `module.register()` (DEP0205), and update `@opentelemetry/*` dependencies. `@atproto-labs/opentelemetry-node`, and the services that load it, now require Node.js `^22.22.3 || ^24.11.1 || >=25.1.0`.
+
+- [#5979](https://github.com/bluesky-social/atproto/pull/5979) [`906202d`](https://github.com/bluesky-social/atproto/commit/906202dc65cb9c0ea9a1f46558e98026a058e6a1) Thanks [@sarahmaeve](https://github.com/sarahmaeve)! - Add optional limits on requests from the PDS to its configured AppView. Set `PDS_BSKY_APP_VIEW_MAX_REQUESTS_PER_SECOND` or `PDS_BSKY_APP_VIEW_MAX_CONCURRENT_REQUESTS` to enable them; both default to `0` (no limit). Requests over a limit wait in a bounded queue, then receive a 429 response with `Retry-After` if the queue is full or the wait expires.
+  
+  `PDS_BSKY_APP_VIEW_MAX_QUEUED_REQUESTS` sets the queue size (default `1500`), and `PDS_BSKY_APP_VIEW_MAX_QUEUE_MS` sets the maximum wait in milliseconds (default `5000`). Setting either to `0` prevents waiting.
+  
+  When limits are enabled, the OpenTelemetry histogram `appview.request.limit.wait` records wait times in milliseconds, including `0` for requests sent immediately. The counter `appview.request.limit.rejected` counts rejected requests by reason: `queue_full` or `queue_timeout`.
+- Updated dependencies [[`67fc7db`](https://github.com/bluesky-social/atproto/commit/67fc7db6e644fe32880335c404195b31d3840acf), [`9901412`](https://github.com/bluesky-social/atproto/commit/9901412468741c11399c130a39aa44bc7dd06cb8)]:
+  - @atproto-labs/opentelemetry-node@0.6.0
+  - @atproto/lex-json@0.1.11
+  - @atproto/lex-client@0.6.2
+  - @atproto/xrpc-server@0.13.16
+  - @atproto/aws@0.3.27
+  - @atproto/common@0.8.13
+  - @atproto/identity@0.5.26
+  - @atproto/repo@0.11.8
+  - @atproto-labs/xrpc-utils@0.1.37
+  - @atproto/oauth-provider@0.27.2
+
+## 0.5.64
+
+### Patch Changes
+
+- [#5966](https://github.com/bluesky-social/atproto/pull/5966) [`1079900`](https://github.com/bluesky-social/atproto/commit/1079900b5ba5e8b31ef01d3efcd22a556a611a8a) Thanks [@estrattonbailey](https://github.com/estrattonbailey)! - Avoid waiting for unrelated network requests when asserting page titles in browser tests.
+
 ## 0.5.63
 
 ### Patch Changes
