@@ -7,6 +7,7 @@ import {
   computeProxyTo,
   pipethrough,
   proxyTarget,
+  throwIfLimitExceeded,
 } from '../../../../pipethrough.js'
 
 export default function (server: Server, ctx: AppContext) {
@@ -21,18 +22,23 @@ export default function (server: Server, ctx: AppContext) {
         permissions.assertRpc({ aud, lxm: app.bsky.feed.getFeedSkeleton.$lxm })
       },
     }),
-    handler: async ({ params, auth, req }) => {
+    handler: async ({ params, auth, req, res }) => {
       const requester = auth.credentials.did
 
       const feedUrl = new AtUri(params.feed)
 
       const { client } = await proxyTarget(ctx, req, app.bsky.feed.getFeed.$lxm)
 
-      const data = await client.call(com.atproto.repo.getRecord, {
-        repo: feedUrl.host,
-        collection: feedUrl.collectionSafe,
-        rkey: feedUrl.rkeySafe,
-      })
+      const data = await client
+        .call(com.atproto.repo.getRecord, {
+          repo: feedUrl.host,
+          collection: feedUrl.collectionSafe,
+          rkey: feedUrl.rkeySafe,
+        })
+        .catch((err: unknown) => {
+          throwIfLimitExceeded(res, err)
+          throw err
+        })
 
       const feedDid = data.value['did']
       if (typeof feedDid !== 'string') {
